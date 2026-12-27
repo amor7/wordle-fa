@@ -1,11 +1,22 @@
-# وردل فارسی
+# Wordle Farsi
 
-یک بازی حدس کلمهٔ فارسی شبیه Wordle، با پنل مدیریت کامل (تعریف/ویرایش کلمه، اعتبار زمانی،
-حالت انتخاب خودکار روزانه، بانک کلمات، فرهنگ‌لغت اعتبارسنجی حدس، آمار و تحلیل).
+**[فارسی](README.fa.md)**
 
-## نصب روی سرور (یک دستور)
+A Persian word-guessing game in the style of Wordle, with a full admin panel. The game and the panel are in Persian.
 
-روی یک سرور تازهٔ Ubuntu 22.04/24.04، به‌عنوان root:
+## Features
+
+- Create and edit words, and set the period in which each word is active
+- Automatic daily word selection
+- Word bank, plus a separate dictionary that checks whether a guess is a real word
+- Statistics and analytics
+- One-command installation on Ubuntu, with HTTPS
+
+**Built with:** Next.js, React, TypeScript, Prisma, SQLite, Tailwind CSS
+
+## Install on a server (one command)
+
+On a fresh Ubuntu 22.04 or 24.04 server, as root:
 
 ```bash
 git clone https://github.com/amor7/wordle-fa.git
@@ -16,43 +27,54 @@ LETSENCRYPT_EMAIL=you@example.com \
 ./scripts/install.sh
 ```
 
-(اگر با کاربر root وارد نیستید و از `sudo` استفاده می‌کنید، `sudo` را ابتدای همان دستور
-بگذارید: `sudo GAME_DOMAIN=... ./scripts/install.sh`.)
+If you are not logged in as root, put `sudo` at the start of the same command: `sudo GAME_DOMAIN=... ./scripts/install.sh`.
 
-این اسکریپت خودش همه‌چی رو انجام می‌ده: نصب Node.js/Nginx/Certbot، تنظیم فایروال،
-ساخت کاربر سیستمی مجزا، نصب پکیج‌ها، migration دیتابیس، seed کردن بانک کلمات و فرهنگ‌لغت
-و ساخت اولین حساب ادمین‌کل، build، تنظیم systemd service، تنظیم Nginx، گرفتن گواهی SSL
-رایگان از Let's Encrypt (با تمدید خودکار)، و تنظیم کران‌جاب انتخاب خودکار روزانهٔ کلمه.
+The script:
 
-آخر کار، آدرس‌ها و رمز عبور ادمین‌کل (فقط بار اول) چاپ می‌شود — حتماً یادداشت کنید.
+- installs Node.js, Nginx and Certbot, and sets up the firewall
+- creates a separate system user and installs the packages
+- runs the database migrations, and loads the word bank and the dictionary
+- creates the first super admin account
+- builds the app and sets up the systemd service and Nginx
+- gets a free Let's Encrypt certificate that renews automatically
+- adds the cron job that picks the daily word
 
-اگر فقط یک دامین دارید، `ADMIN_DOMAIN` را ندهید — همان دامین بازی برای پنل ادمین هم استفاده
-می‌شود (پنل روی مسیر `/admin`).
+At the end it prints the addresses and the super admin password. **The password is shown only the first time, so write it down.**
 
-### بروزرسانی نسخه
+If you have only one domain, leave out `ADMIN_DOMAIN`. The admin panel is then available at `/admin` on the game's domain.
 
-بعد از `git pull`، همین اسکریپت را دوباره اجرا کنید — کاملاً امن است: به `.env`،
-دیتابیس، یا گواهی SSL دست نمی‌زند؛ فقط پکیج‌ها، migration، و build را به‌روز می‌کند
-و سرویس را ری‌استارت می‌کند.
+### Update
+
+Run the same script again after `git pull`. It does not touch `.env`, the database or the SSL certificate. It only updates the packages, the migrations and the build, and then restarts the service.
 
 ```bash
 git pull
 GAME_DOMAIN=wordle.example.com ADMIN_DOMAIN=admin.example.com LETSENCRYPT_EMAIL=you@example.com ./scripts/install.sh
 ```
 
-(همان مقادیر دامین/ایمیل بار اول را بدهید — یا این‌ها را در `~/.bashrc` یا یک فایل جدا export
-کنید تا هر بار تایپ نکنید.)
+Use the same domains and email as the first time.
 
-## توسعهٔ لوکال
+## Local development
+
+Create a `.env` file:
+
+```env
+DATABASE_URL="file:./dev.db"
+JWT_SECRET="any-long-random-string"
+ROTATE_SECRET="another-long-random-string"
+```
+
+Then run:
 
 ```bash
 npm install
 npx prisma migrate dev
+npm run db:seed
 npm run dev
 ```
 
-سایت روی [http://localhost:3000](http://localhost:3000) بالا می‌آید.
+The site runs at [http://localhost:3000](http://localhost:3000). The database is seeded once, and the super admin password is printed at that point, so check the terminal output.
 
-## سازنده
+## Author
 
-**amor** — [t.me/amor_xo](https://t.me/amor_xo)
+**amor** · [t.me/amor_xo](https://t.me/amor_xo)
